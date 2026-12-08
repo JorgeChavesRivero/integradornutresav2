@@ -17,4 +17,6 @@ public interface ICampañaRepositorio extends JpaRepository<Campaña, UUID> {
 
     List<Campaña> findByNombreContainingIgnoreCase(String nombre);
 
+    boolean existsByNombreIgnoreCase(String nombre);
+
 }
