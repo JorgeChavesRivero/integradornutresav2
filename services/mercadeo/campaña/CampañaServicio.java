@@ -1,4 +1,4 @@
-package com.sazon.mercadeo.services.campaña;
+package com.sazon.mercadeo.services;
 
 import com.sazon.mercadeo.models.Campaña;
 import com.sazon.mercadeo.repositories.ICampañaRepositorio;
@@ -22,9 +22,9 @@ public class CampañaServicio {
     private CampañaValidacion validador;
 
     public Campaña guardar(Campaña datos) {
-        validador.validarNombre(datos);
-        validador.validarFechas(datos);
-        validador.validarDescripcion(datos);
+        validador.validarNombre(datos.getNombre());
+        validador.validarFechaFin(datos.getFechaInicio(), datos.getFechaFin());
+        validador.validarNombreNoRepetido(datos.getNombre());
         return repositorio.save(datos);
     }
 
@@ -41,9 +41,12 @@ public class CampañaServicio {
     public Campaña modificar(UUID id, Campaña datos) {
         Campaña existente = buscarPorId(id);
 
-        validador.validarNombre(datos);
-        validador.validarFechas(datos);
-        validador.validarDescripcion(datos);
+        validador.validarNombre(datos.getNombre());
+        validador.validarFechaFin(datos.getFechaInicio(), datos.getFechaFin());
+        // Solo revisa repetido si el nombre cambió; si no, chocaría consigo misma
+        if (!existente.getNombre().equalsIgnoreCase(datos.getNombre().trim())) {
+            validador.validarNombreNoRepetido(datos.getNombre());
+        }
 
         existente.setNombre(datos.getNombre());
         existente.setDescripcion(datos.getDescripcion());
